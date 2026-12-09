@@ -88,11 +88,13 @@ jobs:
         run: |
           cd kernel
           export PATH=$TOOLCHAIN/bin:$PATH
+          # strip build-host-specific options from device config
+          scripts/config --file out/.config -d TRIM_UNUSED_KSYMS
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
           scripts/config --file out/.config -e KSU -e KSU_MANUAL_SU
           if [ "${{ github.event.inputs.enable_kpm }}" = "true" ]; then scripts/config --file out/.config -e KPM; fi
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
-          grep -E "^CONFIG_(KSU|KPM|LTO_CLANG|LOCALVERSION)" out/.config
+          grep -E "^CONFIG_(KSU|KPM|LTO_CLANG|LOCALVERSION|TRIM_UNUSED)" out/.config
 
       - name: Build Image.gz
         id: build
