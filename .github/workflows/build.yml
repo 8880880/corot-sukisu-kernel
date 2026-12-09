@@ -69,10 +69,11 @@ jobs:
       - name: Apply device config (thin LTO)
         run: |
           cd kernel
-          cp $GITHUB_WORKSPACE/device-thin.config .config
-          sed -i "s/^CONFIG_LOCALVERSION=.*/CONFIG_LOCALVERSION=\"$LOCALVER\"/" .config
-          sed -i "s/^CONFIG_LOCALVERSION_AUTO=y/# CONFIG_LOCALVERSION_AUTO is not set/" .config
-          grep -E "^CONFIG_(LOCALVERSION|LTO_CLANG)" .config
+          mkdir -p out
+          cp $GITHUB_WORKSPACE/device-thin.config out/.config
+          sed -i "s/^CONFIG_LOCALVERSION=.*/CONFIG_LOCALVERSION=\"$LOCALVER\"/" out/.config
+          sed -i "s/^CONFIG_LOCALVERSION_AUTO=y/# CONFIG_LOCALVERSION_AUTO is not set/" out/.config
+          grep -E "^CONFIG_(LOCALVERSION|LTO_CLANG)" out/.config
 
       - name: Integrate SukiSU (builtin)
         run: |
