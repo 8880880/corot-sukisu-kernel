@@ -93,7 +93,7 @@ jobs:
           cp -r $GITHUB_WORKSPACE/sukisu/uapi uapi
           grep -q "kernelsu" drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
           grep -q "drivers/kernelsu/Kconfig" drivers/Kconfig || echo 'source "drivers/kernelsu/Kconfig"' >> drivers/Kconfig
-          ls drivers/kernelsu/Kconfig drivers/kernelsu/uapi/app_profile.h uapi/app_profile.h drivers/kernelsu/include/uapi/supercall.h
+          ls drivers/kernelsu/Kconfig uapi/app_profile.h drivers/kernelsu/include/uapi/supercall.h
 
       - name: make olddefconfig + force KSU options
         run: |
