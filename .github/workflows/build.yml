@@ -48,8 +48,8 @@ jobs:
 
       - name: Download toolchain (clang r450784e)
         run: |
-          git clone --depth 1 https://github.com/afaneh-toolchain/prebuilts_clang_host_linux-x86_clang-r450784e $HOME/tc/clang-r450784e
-          ls $HOME/tc/clang-r450784e/bin/clang
+          git clone --depth 1 -b lineage-22.2 https://github.com/chongqing-dev/prebuilts_clang_kernel_r450784e $HOME/tc/clang-r450784e
+          ls -la $HOME/tc/clang-r450784e/bin/clang
           $HOME/tc/clang-r450784e/bin/clang --version | head -2
           echo "TOOLCHAIN=$HOME/tc/clang-r450784e" >> $GITHUB_ENV
           echo "PATH=$HOME/tc/clang-r450784e/bin:$PATH" >> $GITHUB_ENV
