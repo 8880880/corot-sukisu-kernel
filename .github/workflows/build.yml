@@ -101,8 +101,19 @@ jobs:
         run: |
           cd kernel
           export PATH=$TOOLCHAIN/bin:$PATH
-          set -o pipefail
-          make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image.gz 2>&1 | tail -80 | tee build.log
+          set +e
+          make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image.gz > build_full.log 2>&1
+          RC=$?
+          tail -60 build_full.log
+          if [ $RC -ne 0 ]; then
+            echo "=== FIRST ERRORS ==="
+            grep -anE "error:|Error [0-9]+|\*\*\* " build_full.log | head -60
+            echo "=== ERROR CONTEXT ==="
+            N=$(grep -anE "error:" build_full.log | head -1 | cut -d: -f1)
+            if [ -n "$N" ]; then sed -n "$((N-10)),$((N+10))p" build_full.log; fi
+            cp build_full.log $GITHUB_WORKSPACE/ || true
+            exit $RC
+          fi
           ls -la out/arch/arm64/boot/Image.gz
 
       - name: Verify vermagic
