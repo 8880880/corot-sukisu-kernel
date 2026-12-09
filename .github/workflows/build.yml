@@ -93,6 +93,10 @@ jobs:
           cp -r $GITHUB_WORKSPACE/sukisu/uapi uapi
           grep -q "kernelsu" drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
           grep -q "drivers/kernelsu/Kconfig" drivers/Kconfig || echo 'source "drivers/kernelsu/Kconfig"' >> drivers/Kconfig
+          # keep tree git-clean so setlocalversion does not append "+" (vendor vermagic has none)
+          git config user.email build@local && git config user.name build
+          git add -A && git commit -qm "integrate sukisu" || true
+          git status --porcelain | head -3
           ls drivers/kernelsu/Kconfig uapi/app_profile.h drivers/kernelsu/include/uapi/supercall.h
 
       - name: make olddefconfig + force KSU options
