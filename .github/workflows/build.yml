@@ -85,9 +85,11 @@ jobs:
           git clone --depth 1 $SUKISU_REPO sukisu
           cd kernel
           cp -r $GITHUB_WORKSPACE/sukisu/kernel drivers/kernelsu
+          cp -r $GITHUB_WORKSPACE/sukisu/uapi drivers/kernelsu/uapi
+          cp -r $GITHUB_WORKSPACE/sukisu/external drivers/kernelsu/external
           grep -q "kernelsu" drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
           grep -q "drivers/kernelsu/Kconfig" drivers/Kconfig || echo 'source "drivers/kernelsu/Kconfig"' >> drivers/Kconfig
-          ls drivers/kernelsu/Kconfig
+          ls drivers/kernelsu/Kconfig drivers/kernelsu/uapi/app_profile.h
 
       - name: make olddefconfig + force KSU options
         run: |
