@@ -56,10 +56,13 @@ jobs:
 
       - name: Fetch kernel source @ 46a5565a0982
         run: |
-          git clone --filter=blob:none --no-checkout $KERNEL_SOURCE kernel
+          FULL_SHA=$(curl -s "https://api.github.com/repos/realme-kernel-opensource/realme_GT5_GT5240W-AndroidB-common-source/commits/$KERNEL_COMMIT" | python3 -c "import json,sys; print(json.load(sys.stdin)['sha'])")
+          echo "FULL_SHA=$FULL_SHA"
+          git init kernel
           cd kernel
-          git fetch --depth 1 origin $KERNEL_COMMIT
-          git checkout $KERNEL_COMMIT
+          git remote add origin $KERNEL_SOURCE
+          git fetch --depth 1 origin $FULL_SHA
+          git checkout FETCH_HEAD
           git log --oneline -1
           du -sh .
 
