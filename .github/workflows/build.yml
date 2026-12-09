@@ -48,13 +48,9 @@ jobs:
 
       - name: Download toolchain (clang r450784e)
         run: |
-          mkdir -p $HOME/tc && cd $HOME/tc
-          for BR in main-kernel-build-2023 main; do
-            curl -sL --max-time 600 "$CLANG_URL" -o clang.tgz && break || true
-          done
-          ls -la clang.tgz
-          tar -xf clang.tgz -C clang-r450784e 2>/dev/null || (mkdir -p clang-r450784e && tar -xf clang.tgz -C clang-r450784e)
-          ls clang-r450784e/bin/clang && clang-r450784e/bin/clang --version | head -2
+          git clone --depth 1 https://github.com/afaneh-toolchain/prebuilts_clang_host_linux-x86_clang-r450784e $HOME/tc/clang-r450784e
+          ls $HOME/tc/clang-r450784e/bin/clang
+          $HOME/tc/clang-r450784e/bin/clang --version | head -2
           echo "TOOLCHAIN=$HOME/tc/clang-r450784e" >> $GITHUB_ENV
           echo "PATH=$HOME/tc/clang-r450784e/bin:$PATH" >> $GITHUB_ENV
 
