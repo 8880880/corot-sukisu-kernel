@@ -78,8 +78,37 @@ jobs:
           cp $GITHUB_WORKSPACE/device-thin.config out/.config
           sed -i "s/^CONFIG_LOCALVERSION=.*/CONFIG_LOCALVERSION=\"$LOCALVER\"/" out/.config
           sed -i "s/^CONFIG_LOCALVERSION_AUTO=y/# CONFIG_LOCALVERSION_AUTO is not set/" out/.config
-          # neuter scm_version check: banner = Makefile ver + CONFIG_LOCALVERSION only (no "+")
-          printf '#!/bin/sh\nexit 0\n' > scripts/setlocalversion
+          # minimal setlocalversion: emit localversion* files + CONFIG_LOCALVERSION only.
+          # original script appends "+" (not-at-tagged-commit, inevitable on blobless clone)
+          # and "-dirty"; vendor modules' vermagic has neither, so drop the scm part entirely.
+          cat > scripts/setlocalversion << 'SLV'
+#!/bin/sh
+srctree=.
+if test $# -gt 0; then srctree=$1; fi
+collect() {
+	local f res=
+	for f; do
+		case "$f" in *\~*) continue ;; esac
+		if test -e "$f"; then res="$res$(cat "$f")"; fi
+	done
+	echo "$res"
+}
+if test -e include/config/auto.conf; then
+	. include/config/auto.conf
+elif test -e "$srctree/include/config/auto.conf"; then
+	. "$srctree/include/config/auto.conf"
+else
+	echo "Error: kernelrelease not valid - run 'make prepare' to update it" >&2
+	exit 1
+fi
+res="$(collect localversion*)"
+if test ! "$srctree" -ef .; then
+	res="$res$(collect "$srctree"/localversion*)"
+fi
+echo "${res}${CONFIG_LOCALVERSION}${LOCALVERSION}"
+exit 0
+SLV
+          chmod +x scripts/setlocalversion
           grep -E "^CONFIG_(LOCALVERSION|LTO_CLANG)" out/.config
 
       - name: Integrate SukiSU (builtin)
@@ -136,8 +165,14 @@ jobs:
       - name: Verify vermagic
         run: |
           cd kernel
-          file out/vmlinux || true
-          strings out/vmlinux | grep -m1 "Linux version" || true
+          EXPECT="5.15.180-android13-8-00021-g46a5565a0982-ab13743836"
+          GOT=$(strings out/vmlinux | grep -m1 -E "^Linux version [0-9]" | awk '{print $3}')
+          echo "expected: $EXPECT"
+          echo "got:      $GOT"
+          if [ "$GOT" != "$EXPECT" ]; then
+            echo "::error::VERMAGIC MISMATCH (must exactly match vendor modules)"
+            exit 1
+          fi
 
       - name: Upload Image.gz artifact
         uses: actions/upload-artifact@v4
