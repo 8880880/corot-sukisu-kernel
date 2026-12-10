@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       enable_kpm:
-        description: "Enable SukiSU KPM"
+        description: "Enable SukiSU KPM (KernelPatch, known to cause kernel panic)"
         required: false
-        default: true
+        default: false
         type: boolean
       enable_susfs:
         description: "Enable SUSFS (patch attempt)"
