@@ -78,36 +78,9 @@ jobs:
           cp $GITHUB_WORKSPACE/device-thin.config out/.config
           sed -i "s/^CONFIG_LOCALVERSION=.*/CONFIG_LOCALVERSION=\"$LOCALVER\"/" out/.config
           sed -i "s/^CONFIG_LOCALVERSION_AUTO=y/# CONFIG_LOCALVERSION_AUTO is not set/" out/.config
-          # minimal setlocalversion: emit localversion* files + CONFIG_LOCALVERSION only.
-          # original script appends "+" (not-at-tagged-commit, inevitable on blobless clone)
-          # and "-dirty"; vendor modules' vermagic has neither, so drop the scm part entirely.
-          cat > scripts/setlocalversion << 'SLV'
-#!/bin/sh
-srctree=.
-if test $# -gt 0; then srctree=$1; fi
-collect() {
-	local f res=
-	for f; do
-		case "$f" in *\~*) continue ;; esac
-		if test -e "$f"; then res="$res$(cat "$f")"; fi
-	done
-	echo "$res"
-}
-if test -e include/config/auto.conf; then
-	. include/config/auto.conf
-elif test -e "$srctree/include/config/auto.conf"; then
-	. "$srctree/include/config/auto.conf"
-else
-	echo "Error: kernelrelease not valid - run 'make prepare' to update it" >&2
-	exit 1
-fi
-res="$(collect localversion*)"
-if test ! "$srctree" -ef .; then
-	res="$res$(collect "$srctree"/localversion*)"
-fi
-echo "${res}${CONFIG_LOCALVERSION}${LOCALVERSION}"
-exit 0
-SLV
+          # install minimal setlocalversion (see setlocalversion.sh): keeps
+          # CONFIG_LOCALVERSION, drops scm "+" / -dirty (blobless CI clone)
+          cp $GITHUB_WORKSPACE/setlocalversion.sh scripts/setlocalversion
           chmod +x scripts/setlocalversion
           grep -E "^CONFIG_(LOCALVERSION|LTO_CLANG)" out/.config
 
